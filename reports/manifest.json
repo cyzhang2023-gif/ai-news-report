@@ -1,0 +1,20 @@
+{
+  "generated": "2026-05-21T11:32:13.443Z",
+  "reports": [
+    {
+      "date": "2026-05-21",
+      "file": "reports/2026-05-21.md",
+      "headline": "OpenAI 给 ChatGPT 换了\"大脑\""
+    },
+    {
+      "date": "2026-05-20",
+      "file": "reports/2026-05-20.md",
+      "headline": "Anthropic 新模型通过\"黑客攻防\"大考"
+    },
+    {
+      "date": "2026-05-19",
+      "file": "reports/2026-05-19.md",
+      "headline": "谷歌 I/O 大会一口气甩出一堆新东西"
+    }
+  ]
+}

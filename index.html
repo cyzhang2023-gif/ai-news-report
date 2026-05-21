@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#FF6B6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AI 速报">
+<title>AI 速报</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root { --safe-top: env(safe-area-inset-top, 0px); }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: linear-gradient(180deg, #FFF4EC 0%, #F4EFFF 55%, #ECF3FF 100%);
+    background-attachment: fixed;
+    color: #2A2A33;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 560px; margin: 0 auto; padding: calc(var(--safe-top) + 20px) 18px 48px; }
+
+  /* ---------- 首页头部 ---------- */
+  .hd { margin-bottom: 22px; }
+  .hd h1 {
+    font-size: 34px; font-weight: 850; letter-spacing: -0.5px;
+    background: linear-gradient(115deg, #FF6B6B, #A445B2 55%, #667EEA);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hd .sub {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    background: rgba(255,255,255,0.75); border: 1px solid rgba(255,255,255,0.9);
+    box-shadow: 0 4px 14px rgba(120,90,200,0.10);
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; color: #6B5E8E;
+  }
+
+  /* ---------- 卡片通用 ---------- */
+  .card {
+    position: relative; overflow: hidden; cursor: pointer;
+    border-radius: 24px; color: #fff;
+    box-shadow: 0 12px 28px -10px rgba(50,30,90,0.45);
+    transition: transform .16s ease, box-shadow .16s ease;
+    -webkit-user-select: none; user-select: none;
+  }
+  .card:active { transform: scale(0.965); box-shadow: 0 6px 16px -8px rgba(50,30,90,0.45); }
+  .card .blob {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.16); pointer-events: none;
+  }
+  .card .blob.b1 { width: 150px; height: 150px; top: -60px; right: -40px; }
+  .card .blob.b2 { width: 90px; height: 90px; bottom: -38px; left: -30px; background: rgba(255,255,255,0.12); }
+
+  /* ---------- 头条大卡 ---------- */
+  .hero { padding: 22px 22px 20px; margin-bottom: 16px; min-height: 200px; display: flex; flex-direction: column; }
+  .hero .badge {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.22); backdrop-filter: blur(4px);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .hero .date { margin-top: 14px; font-size: 40px; font-weight: 850; letter-spacing: -1px; line-height: 1; }
+  .hero .wk { margin-top: 6px; font-size: 13px; font-weight: 600; opacity: .85; }
+  .hero .title { margin-top: 14px; font-size: 19px; font-weight: 750; line-height: 1.45; }
+  .hero .go { margin-top: 16px; font-size: 13.5px; font-weight: 700; opacity: .95; }
+
+  /* ---------- 卡片网格 ---------- */
+  .grid-label { margin: 24px 4px 13px; font-size: 14px; font-weight: 800; color: #4B4360; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tile { padding: 17px 16px 16px; min-height: 172px; display: flex; flex-direction: column; }
+  .tile .emoji { font-size: 27px; line-height: 1; }
+  .tile .date { margin-top: 12px; font-size: 22px; font-weight: 850; letter-spacing: -0.5px; }
+  .tile .wk { margin-top: 3px; font-size: 11.5px; font-weight: 600; opacity: .82; }
+  .tile .title {
+    margin-top: 9px; font-size: 13px; font-weight: 600; line-height: 1.5; opacity: .97;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .empty { text-align: center; color: #8A82A0; font-size: 14px; padding: 30px 10px; line-height: 1.7; }
+  .foot { margin-top: 34px; text-align: center; font-size: 11.5px; color: #A39FB5; }
+
+  /* ---------- 详情页 ---------- */
+  .detail {
+    position: fixed; inset: 0; z-index: 50; overflow-y: auto;
+    background: linear-gradient(180deg, #FFF8F2 0%, #F5F0FF 60%, #EEF3FF 100%);
+    transform: translateX(100%); transition: transform .28s cubic-bezier(.3,.7,.3,1);
+    visibility: hidden;
+  }
+  .detail.open { transform: translateX(0); visibility: visible; }
+  .banner { padding: calc(var(--safe-top) + 64px) 22px 26px; color: #fff; position: relative; overflow: hidden; }
+  .banner .blob { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .banner .blob.b1 { width: 170px; height: 170px; top: -70px; right: -50px; }
+  .banner .blob.b2 { width: 110px; height: 110px; bottom: -50px; left: -36px; background: rgba(255,255,255,0.1); }
+  .banner .date { font-size: 32px; font-weight: 850; letter-spacing: -0.6px; }
+  .banner .wk { margin-top: 5px; font-size: 13px; font-weight: 600; opacity: .85; }
+  .banner .title { margin-top: 12px; font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .back {
+    position: fixed; top: calc(var(--safe-top) + 14px); left: 16px; z-index: 60;
+    width: 40px; height: 40px; border-radius: 50%; border: none; cursor: pointer;
+    background: rgba(255,255,255,0.92); box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+    font-size: 19px; color: #45405A; display: flex; align-items: center; justify-content: center;
+  }
+  .back:active { transform: scale(0.9); }
+
+  .body {
+    max-width: 560px; margin: -16px auto 0; position: relative;
+    background: #fff; border-radius: 22px 22px 0 0;
+    padding: 26px 22px calc(var(--safe-top) + 50px);
+    box-shadow: 0 -8px 24px rgba(60,40,110,0.07); min-height: 60vh;
+  }
+  .body h1 { display: none; }
+  .body h2 {
+    font-size: 18.5px; font-weight: 850; margin: 26px 0 12px;
+    padding-left: 12px; border-left: 5px solid; border-image: linear-gradient(#FF6B6B,#A445B2) 1;
+    color: #2A2433;
+  }
+  .body h2:first-child { margin-top: 4px; }
+  .body h3 { font-size: 15.5px; font-weight: 800; margin: 18px 0 8px; color: #3A3348; }
+  .body p { font-size: 15.3px; line-height: 1.82; margin: 11px 0; color: #3C3A47; }
+  .body strong { font-weight: 800; color: #1F1B2B; }
+  .body em { font-style: normal; color: #9A93AE; font-size: 13px; }
+  .body a { color: #7A4FE0; font-weight: 600; text-decoration: none; border-bottom: 1.5px solid rgba(122,79,224,0.3); }
+  .body blockquote {
+    margin: 14px 0; padding: 13px 16px; border-radius: 14px;
+    background: linear-gradient(120deg, #FFF0E8, #F0EBFF);
+    font-size: 13.5px; font-weight: 600; color: #786A92;
+  }
+  .body hr { border: none; text-align: center; margin: 20px 0; }
+  .body hr::before { content: "•  •  •"; color: #D8D2E6; font-size: 13px; letter-spacing: 3px; }
+</style>
+</head>
+<body>
+  <div class="wrap" id="home">
+    <div class="hd">
+      <h1>🤖 AI 速报</h1>
+      <div class="sub">🕗 每天早 8:00 更新 · 30 秒读懂 AI 圈</div>
+    </div>
+    <div id="list"></div>
+    <div class="foot">本页面每天自动更新 · AI 生成内容仅供参考</div>
+  </div>
+
+  <div class="detail" id="detail">
+    <button class="back" id="back" aria-label="返回">←</button>
+    <div class="banner" id="banner">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="date" id="b-date"></div>
+      <div class="wk" id="b-wk"></div>
+      <div class="title" id="b-title"></div>
+    </div>
+    <div class="body" id="b-body"></div>
+  </div>
+
+<script>
+const PALETTE = [
+  "linear-gradient(135deg,#FF6B6B,#FF8E53)",
+  "linear-gradient(135deg,#667EEA,#A445B2)",
+  "linear-gradient(135deg,#11998E,#38EF7D)",
+  "linear-gradient(135deg,#FC5C7D,#6A82FB)",
+  "linear-gradient(135deg,#F7971E,#FFC93C)",
+  "linear-gradient(135deg,#A445B2,#D41872)",
+  "linear-gradient(135deg,#1FA2FF,#12D8C8)",
+  "linear-gradient(135deg,#FF5F6D,#FFC371)"
+];
+const EMOJIS = ["🚀","💡","⚡","🌟","🧠","🎯","📰","✨","🔮","🎨"];
+const WEEKDAYS = ["周日","周一","周二","周三","周四","周五","周六"];
+const state = { reports: [] };
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function dateLabel(s) {
+  const [y,m,d] = s.split("-");
+  return Number(m) + "月" + Number(d) + "日";
+}
+function weekday(s) {
+  const [y,m,d] = s.split("-").map(Number);
+  return WEEKDAYS[new Date(y, m-1, d).getDay()];
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function inline(s) {
+  return s
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+}
+function renderMarkdown(md) {
+  const lines = md.replace(/\r/g,"").split("\n");
+  let html = "", para = [], quote = [];
+  const flushP = () => { if (para.length) { html += "<p>" + para.map(inline).join("<br>") + "</p>"; para = []; } };
+  const flushQ = () => { if (quote.length) { html += "<blockquote>" + quote.map(inline).join("<br>") + "</blockquote>"; quote = []; } };
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (t === "") { flushP(); flushQ(); continue; }
+    if (/^#{1,6}\s/.test(t)) {
+      flushP(); flushQ();
+      const lv = t.match(/^#+/)[0].length;
+      html += "<h" + lv + ">" + inline(escapeHtml(t.replace(/^#+\s/,""))) + "</h" + lv + ">";
+    } else if (/^(-{3,}|\*{3,})$/.test(t)) {
+      flushP(); flushQ(); html += "<hr>";
+    } else if (/^>\s?/.test(t)) {
+      flushP(); quote.push(escapeHtml(t.replace(/^>\s?/,"")));
+    } else {
+      flushQ(); para.push(escapeHtml(t));
+    }
+  }
+  flushP(); flushQ();
+  return html;
+}
+
+function renderHome() {
+  const reports = state.reports;
+  const list = document.getElementById("list");
+  if (!reports.length) {
+    list.innerHTML = '<div class="empty">还没有报告 📭<br>明天早上 8 点就会有第一份啦</div>';
+    return;
+  }
+  const top = reports[0];
+  const isToday = top.date === todayStr();
+  let html = '<div class="card hero" style="background:' + PALETTE[0] + '" data-i="0">' +
+    '<div class="blob b1"></div><div class="blob b2"></div>' +
+    '<span class="badge">' + (isToday ? "🔥 今日最新" : "🔥 最新一期") + '</span>' +
+    '<div class="date">' + dateLabel(top.date) + '</div>' +
+    '<div class="wk">' + weekday(top.date) + '</div>' +
+    '<div class="title">' + escapeHtml(top.headline) + '</div>' +
+    '<div class="go">阅读全文 →</div></div>';
+
+  if (reports.length > 1) {
+    html += '<div class="grid-label">📚 往期报告</div><div class="grid">';
+    for (let i = 1; i < reports.length; i++) {
+      const r = reports[i];
+      html += '<div class="card tile" style="background:' + PALETTE[i % PALETTE.length] + '" data-i="' + i + '">' +
+        '<div class="blob b1"></div>' +
+        '<div class="emoji">' + EMOJIS[i % EMOJIS.length] + '</div>' +
+        '<div class="date">' + dateLabel(r.date) + '</div>' +
+        '<div class="wk">' + weekday(r.date) + '</div>' +
+        '<div class="title">' + escapeHtml(r.headline) + '</div></div>';
+    }
+    html += '</div>';
+  }
+  list.innerHTML = html;
+  list.querySelectorAll(".card").forEach(el => {
+    el.addEventListener("click", () => { location.hash = state.reports[+el.dataset.i].date; });
+  });
+}
+
+async function showDetail(i) {
+  const r = state.reports[i];
+  const grad = PALETTE[i % PALETTE.length];
+  document.getElementById("banner").style.background = grad;
+  document.getElementById("b-date").textContent = dateLabel(r.date);
+  document.getElementById("b-wk").textContent = weekday(r.date);
+  document.getElementById("b-title").textContent = r.headline;
+  const body = document.getElementById("b-body");
+  if (!r.content) {
+    body.innerHTML = '<p style="color:#9A93AE">加载中…</p>';
+    try {
+      const res = await fetch(r.file);
+      r.content = await res.text();
+    } catch (e) {
+      body.innerHTML = '<p style="color:#D4506A">报告加载失败,请检查网络后重试。</p>';
+      return;
+    }
+  }
+  body.innerHTML = renderMarkdown(r.content.replace(/^#\s[^\n]*\n+/, ""));
+  document.getElementById("detail").classList.add("open");
+  document.getElementById("detail").scrollTop = 0;
+}
+function hideDetail() {
+  document.getElementById("detail").classList.remove("open");
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#/,""));
+  const i = state.reports.findIndex(r => r.date === h);
+  if (i >= 0) showDetail(i);
+  else hideDetail();
+}
+
+document.getElementById("back").addEventListener("click", () => {
+  if (history.length > 1) history.back();
+  else location.hash = "";
+});
+window.addEventListener("hashchange", route);
+
+(async function init() {
+  try {
+    const res = await fetch("reports/manifest.json", { cache: "no-store" });
+    const data = await res.json();
+    state.reports = (data.reports || []).sort((a,b) => b.date.localeCompare(a.date));
+  } catch (e) {
+    state.reports = [];
+  }
+  renderHome();
+  route();
+})();
+</script>
+</body>
+</html>
